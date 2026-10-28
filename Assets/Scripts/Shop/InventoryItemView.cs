@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 public class InventoryItemView : MonoBehaviour
 {
@@ -13,4 +14,6 @@ public class InventoryItemView : MonoBehaviour
         nameLabel.text = item.DisplayName;
         typeLabel.text = item.Type.ToString();
     }
+
+    public class Factory : PlaceholderFactory<InventoryItemView> { }
 }

@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 public class ShopItemView : MonoBehaviour
 {
@@ -28,4 +29,6 @@ public class ShopItemView : MonoBehaviour
         buyButton.interactable = !owned && affordable;
         buyLabel.text = owned ? "Owned" : $"{Item.Price} gems";
     }
+
+    public class Factory : PlaceholderFactory<ShopItemView> { }
 }

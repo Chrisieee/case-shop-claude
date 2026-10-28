@@ -1,17 +1,26 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Zenject;
 
 /// <summary>
 /// Shows the player's owned cosmetics. Toggled with the toggle key (I by default).
 /// </summary>
 public class InventoryUI : MonoBehaviour
 {
-    [SerializeField] private PlayerInventory inventory;
     [SerializeField] private GameObject panel;
-    [SerializeField] private InventoryItemView itemViewPrefab;
     [SerializeField] private Transform itemContainer;
     [SerializeField] private GameObject emptyLabel;
     [SerializeField] private Key toggleKey = Key.I;
+
+    private PlayerInventory inventory;
+    private InventoryItemView.Factory itemViewFactory;
+
+    [Inject]
+    private void Construct(PlayerInventory inventory, InventoryItemView.Factory itemViewFactory)
+    {
+        this.inventory = inventory;
+        this.itemViewFactory = itemViewFactory;
+    }
 
     public bool IsOpen => panel.activeSelf;
 
@@ -51,7 +60,12 @@ public class InventoryUI : MonoBehaviour
         UpdateEmptyLabel();
     }
 
-    private void AddView(CosmeticItem item) => Instantiate(itemViewPrefab, itemContainer).Setup(item);
+    private void AddView(CosmeticItem item)
+    {
+        var view = itemViewFactory.Create();
+        view.transform.SetParent(itemContainer, false);
+        view.Setup(item);
+    }
 
     private void UpdateEmptyLabel() => emptyLabel.SetActive(inventory.OwnedItems.Count == 0);
 }

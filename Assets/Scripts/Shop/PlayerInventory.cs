@@ -2,9 +2,24 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PlayerInventory : MonoBehaviour
+public class PlayerInventory
 {
-    [SerializeField] private List<CosmeticItem> ownedItems = new();
+    [Serializable]
+    public class Settings
+    {
+        [SerializeField] private List<CosmeticItem> startingItems = new();
+
+        public IReadOnlyList<CosmeticItem> StartingItems => startingItems;
+    }
+
+    private readonly List<CosmeticItem> ownedItems = new();
+
+    public PlayerInventory(Settings settings)
+    {
+        foreach (var item in settings.StartingItems)
+            if (item != null && !Owns(item))
+                ownedItems.Add(item);
+    }
 
     public IReadOnlyList<CosmeticItem> OwnedItems => ownedItems;
 

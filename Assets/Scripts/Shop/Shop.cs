@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 /// <summary>
 /// Shows the cosmetics for sale and lets the player buy them with gems.
@@ -10,16 +11,23 @@ public class Shop : MonoBehaviour
 {
     [SerializeField] private List<CosmeticItem> items = new();
 
-    [Header("Player")]
-    [SerializeField] private PlayerWallet wallet;
-    [SerializeField] private PlayerInventory inventory;
-
     [Header("UI")]
-    [SerializeField] private ShopItemView itemViewPrefab;
     [SerializeField] private Transform itemContainer;
     [SerializeField] private Text gemsLabel;
 
     private readonly List<ShopItemView> views = new();
+
+    private PlayerWallet wallet;
+    private PlayerInventory inventory;
+    private ShopItemView.Factory itemViewFactory;
+
+    [Inject]
+    private void Construct(PlayerWallet wallet, PlayerInventory inventory, ShopItemView.Factory itemViewFactory)
+    {
+        this.wallet = wallet;
+        this.inventory = inventory;
+        this.itemViewFactory = itemViewFactory;
+    }
 
     private void OnEnable()
     {
@@ -62,7 +70,8 @@ public class Shop : MonoBehaviour
             if (item == null)
                 continue;
 
-            var view = Instantiate(itemViewPrefab, itemContainer);
+            var view = itemViewFactory.Create();
+            view.transform.SetParent(itemContainer, false);
             view.Setup(item, purchased => TryPurchase(purchased));
             views.Add(view);
         }

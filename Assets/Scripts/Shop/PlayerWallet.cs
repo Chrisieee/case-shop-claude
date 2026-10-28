@@ -1,9 +1,19 @@
 using System;
 using UnityEngine;
 
-public class PlayerWallet : MonoBehaviour
+public class PlayerWallet
 {
-    [SerializeField, Min(0)] private int gems = 500;
+    [Serializable]
+    public class Settings
+    {
+        [SerializeField, Min(0)] private int startingGems = 500;
+
+        public int StartingGems => startingGems;
+    }
+
+    private int gems;
+
+    public PlayerWallet(Settings settings) => gems = settings.StartingGems;
 
     public int Gems => gems;
 
