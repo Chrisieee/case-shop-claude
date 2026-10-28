@@ -16,3 +16,4 @@ MonoBehaviour:
   type: 0
   price: 500
   icon: {fileID: 0}
+  discount: {fileID: 11400000, guid: adaa30869b1b2ef449599df392de0e78, type: 2}

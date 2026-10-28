@@ -18,7 +18,9 @@ public class ShopItemView : MonoBehaviour
         Item = item;
         CosmeticIcon.Apply(iconImage, item);
         nameLabel.text = item.DisplayName;
-        typeLabel.text = item.Type.ToString();
+        typeLabel.text = item.HasDiscount
+            ? $"{item.Type}  <color=#E8A33D>{item.Discount.Label}</color>"
+            : item.Type.ToString();
 
         buyButton.onClick.RemoveAllListeners();
         buyButton.onClick.AddListener(() => onBuy(item));
@@ -27,7 +29,12 @@ public class ShopItemView : MonoBehaviour
     public void Refresh(bool owned, bool affordable)
     {
         buyButton.interactable = !owned && affordable;
-        buyLabel.text = owned ? "Owned" : $"{Item.Price} gems";
+        if (owned)
+            buyLabel.text = "Owned";
+        else if (Item.HasDiscount)
+            buyLabel.text = $"<size=18><color=#9A9A9A>{Item.BasePrice}</color></size> {Item.Price} gems";
+        else
+            buyLabel.text = $"{Item.Price} gems";
     }
 
     public class Factory : PlaceholderFactory<ShopItemView> { }
