@@ -9,10 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13e5f18e7e2c2624bbbd0e131f4fdc68, type: 3}
+  m_Script: {fileID: 11500000, guid: d6bd89dbb5ae93a4c97e47851dc6084a, type: 3}
   m_Name: Hat_Beanie
-  m_EditorClassIdentifier: Assembly-CSharp::CosmeticItem
+  m_EditorClassIdentifier: Assembly-CSharp::HatItem
   displayName: Beanie
-  type: 0
   price: 80
   icon: {fileID: 0}
+  discount: {fileID: 11400000, guid: adaa30869b1b2ef449599df392de0e78, type: 2}

@@ -2,7 +2,7 @@ using UnityEngine;
 using Zenject;
 
 /// <summary>
-/// Binds the player's wallet and inventory plus the item view factories for the shop scene.
+/// Binds the player's wallet, inventory and equipment plus the item view factories for the shop scene.
 /// Starting gems and starting items are configured here.
 /// </summary>
 public class ShopInstaller : MonoInstaller
@@ -13,6 +13,7 @@ public class ShopInstaller : MonoInstaller
     [Header("Prefabs")]
     [SerializeField] private ShopItemView shopItemViewPrefab;
     [SerializeField] private InventoryItemView inventoryItemViewPrefab;
+    [SerializeField] private EquipmentSlotView equipmentSlotViewPrefab;
 
     public override void InstallBindings()
     {
@@ -21,8 +22,10 @@ public class ShopInstaller : MonoInstaller
 
         Container.Bind<PlayerWallet>().AsSingle();
         Container.Bind<PlayerInventory>().AsSingle();
+        Container.Bind<PlayerEquipment>().AsSingle();
 
         Container.BindFactory<ShopItemView, ShopItemView.Factory>().FromComponentInNewPrefab(shopItemViewPrefab);
         Container.BindFactory<InventoryItemView, InventoryItemView.Factory>().FromComponentInNewPrefab(inventoryItemViewPrefab);
+        Container.BindFactory<EquipmentSlotView, EquipmentSlotView.Factory>().FromComponentInNewPrefab(equipmentSlotViewPrefab);
     }
 }

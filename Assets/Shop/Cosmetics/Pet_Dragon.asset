@@ -9,11 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13e5f18e7e2c2624bbbd0e131f4fdc68, type: 3}
+  m_Script: {fileID: 11500000, guid: b9c9effccf125434ea82353ebe9a08ae, type: 3}
   m_Name: Pet_Dragon
-  m_EditorClassIdentifier: Assembly-CSharp::CosmeticItem
+  m_EditorClassIdentifier: Assembly-CSharp::PetItem
   displayName: Dragon
-  type: 1
   price: 900
   icon: {fileID: 0}
   discount: {fileID: 11400000, guid: 0f7039a2b4e979e4c88b9e4619a5d8ba, type: 2}
