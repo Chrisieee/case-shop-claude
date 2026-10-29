@@ -22,7 +22,8 @@ public class ShopInstaller : MonoInstaller
 
         Container.Bind<PlayerWallet>().AsSingle();
         Container.Bind<PlayerInventory>().AsSingle();
-        Container.Bind<PlayerEquipment>().AsSingle();
+        Container.Bind<PlayerEquipment>().AsSingle().NonLazy();
+        Container.Bind<PurchaseHistory>().AsSingle();
 
         Container.BindFactory<ShopItemView, ShopItemView.Factory>().FromComponentInNewPrefab(shopItemViewPrefab);
         Container.BindFactory<InventoryItemView, InventoryItemView.Factory>().FromComponentInNewPrefab(inventoryItemViewPrefab);

@@ -33,12 +33,14 @@ public class InventoryUI : MonoBehaviour
     private void OnEnable()
     {
         inventory.ItemAdded += OnItemAdded;
+        inventory.ItemRemoved += OnItemRemoved;
         equipment.EquipmentChanged += OnEquipmentChanged;
     }
 
     private void OnDisable()
     {
         inventory.ItemAdded -= OnItemAdded;
+        inventory.ItemRemoved -= OnItemRemoved;
         equipment.EquipmentChanged -= OnEquipmentChanged;
     }
 
@@ -72,6 +74,17 @@ public class InventoryUI : MonoBehaviour
     private void OnItemAdded(CosmeticItem item)
     {
         AddView(item);
+        UpdateEmptyLabel();
+    }
+
+    private void OnItemRemoved(CosmeticItem item)
+    {
+        var view = views.Find(v => v.Item == item);
+        if (view == null)
+            return;
+
+        views.Remove(view);
+        Destroy(view.gameObject);
         UpdateEmptyLabel();
     }
 

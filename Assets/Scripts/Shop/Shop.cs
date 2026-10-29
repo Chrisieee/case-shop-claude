@@ -14,18 +14,22 @@ public class Shop : MonoBehaviour
     [Header("UI")]
     [SerializeField] private Transform itemContainer;
     [SerializeField] private Text gemsLabel;
+    [SerializeField] private Button undoButton;
+    [SerializeField] private Text undoLabel;
 
     private readonly List<ShopItemView> views = new();
 
     private PlayerWallet wallet;
     private PlayerInventory inventory;
+    private PurchaseHistory history;
     private ShopItemView.Factory itemViewFactory;
 
     [Inject]
-    private void Construct(PlayerWallet wallet, PlayerInventory inventory, ShopItemView.Factory itemViewFactory)
+    private void Construct(PlayerWallet wallet, PlayerInventory inventory, PurchaseHistory history, ShopItemView.Factory itemViewFactory)
     {
         this.wallet = wallet;
         this.inventory = inventory;
+        this.history = history;
         this.itemViewFactory = itemViewFactory;
     }
 
@@ -33,16 +37,21 @@ public class Shop : MonoBehaviour
     {
         wallet.GemsChanged += OnGemsChanged;
         inventory.ItemAdded += OnItemAdded;
+        inventory.ItemRemoved += OnItemRemoved;
+        history.Changed += Refresh;
     }
 
     private void OnDisable()
     {
         wallet.GemsChanged -= OnGemsChanged;
         inventory.ItemAdded -= OnItemAdded;
+        inventory.ItemRemoved -= OnItemRemoved;
+        history.Changed -= Refresh;
     }
 
     private void Start()
     {
+        undoButton.onClick.AddListener(() => UndoLastPurchase());
         BuildItemViews();
         Refresh();
     }
@@ -52,12 +61,16 @@ public class Shop : MonoBehaviour
         if (item == null || inventory.Owns(item))
             return false;
 
+        var snapshot = history.Capture(item);
         if (!wallet.TrySpend(item.Price))
             return false;
 
         inventory.Add(item);
+        history.Record(snapshot);
         return true;
     }
+
+    public bool UndoLastPurchase() => history.Undo();
 
     private void BuildItemViews()
     {
@@ -83,9 +96,14 @@ public class Shop : MonoBehaviour
 
         foreach (var view in views)
             view.Refresh(inventory.Owns(view.Item), wallet.CanAfford(view.Item.Price));
+
+        undoButton.interactable = history.CanUndo;
+        undoLabel.text = history.CanUndo ? $"Undo {history.LastPurchase.DisplayName}" : "Undo";
     }
 
     private void OnGemsChanged(int gems) => Refresh();
 
     private void OnItemAdded(CosmeticItem item) => Refresh();
+
+    private void OnItemRemoved(CosmeticItem item) => Refresh();
 }

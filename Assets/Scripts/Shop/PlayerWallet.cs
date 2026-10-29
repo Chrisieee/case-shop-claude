@@ -39,4 +39,28 @@ public class PlayerWallet
         gems += amount;
         GemsChanged?.Invoke(gems);
     }
+
+    public Memento CreateMemento() => new Snapshot(gems);
+
+    public void Restore(Memento memento)
+    {
+        var snapshot = (Snapshot)memento;
+        if (snapshot.Gems == gems)
+            return;
+
+        gems = snapshot.Gems;
+        GemsChanged?.Invoke(gems);
+    }
+
+    /// <summary>
+    /// Opaque snapshot of the wallet; only the wallet can read what is inside.
+    /// </summary>
+    public abstract class Memento { }
+
+    private sealed class Snapshot : Memento
+    {
+        public Snapshot(int gems) => Gems = gems;
+
+        public int Gems { get; }
+    }
 }

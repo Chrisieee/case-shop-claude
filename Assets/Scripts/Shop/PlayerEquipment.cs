@@ -9,7 +9,11 @@ public class PlayerEquipment
     private readonly Dictionary<CosmeticType, CosmeticItem> equipped = new();
     private readonly PlayerInventory inventory;
 
-    public PlayerEquipment(PlayerInventory inventory) => this.inventory = inventory;
+    public PlayerEquipment(PlayerInventory inventory)
+    {
+        this.inventory = inventory;
+        inventory.ItemRemoved += OnItemRemoved;
+    }
 
     /// <summary>
     /// Raised with the slot's type whenever an item is equipped into or removed from it.
@@ -43,5 +47,12 @@ public class PlayerEquipment
 
         EquipmentChanged?.Invoke(type);
         return true;
+    }
+
+    // Only owned items can be worn, so an item that leaves the inventory (e.g. an undone purchase) comes off too.
+    private void OnItemRemoved(CosmeticItem item)
+    {
+        if (IsEquipped(item))
+            Unequip(item.Type);
     }
 }

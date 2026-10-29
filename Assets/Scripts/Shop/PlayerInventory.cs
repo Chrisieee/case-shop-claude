@@ -25,6 +25,8 @@ public class PlayerInventory
 
     public event Action<CosmeticItem> ItemAdded;
 
+    public event Action<CosmeticItem> ItemRemoved;
+
     public bool Owns(CosmeticItem item) => ownedItems.Contains(item);
 
     public bool Add(CosmeticItem item)
@@ -35,5 +37,40 @@ public class PlayerInventory
         ownedItems.Add(item);
         ItemAdded?.Invoke(item);
         return true;
+    }
+
+    public Memento CreateMemento() => new Snapshot(ownedItems);
+
+    /// <summary>
+    /// Brings the owned items back to the snapshot, raising ItemRemoved and ItemAdded for each difference.
+    /// </summary>
+    public void Restore(Memento memento)
+    {
+        var snapshot = (Snapshot)memento;
+
+        for (int i = ownedItems.Count - 1; i >= 0; i--)
+        {
+            var item = ownedItems[i];
+            if (snapshot.Items.Contains(item))
+                continue;
+
+            ownedItems.RemoveAt(i);
+            ItemRemoved?.Invoke(item);
+        }
+
+        foreach (var item in snapshot.Items)
+            Add(item);
+    }
+
+    /// <summary>
+    /// Opaque snapshot of the inventory; only the inventory can read what is inside.
+    /// </summary>
+    public abstract class Memento { }
+
+    private sealed class Snapshot : Memento
+    {
+        public Snapshot(IEnumerable<CosmeticItem> items) => Items = new List<CosmeticItem>(items);
+
+        public List<CosmeticItem> Items { get; }
     }
 }
